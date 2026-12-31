@@ -23,11 +23,26 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Find project root
+        id: find
+        run: |
+          echo "=== Isi folder repository ==="
+          find . -maxdepth 3 -not -path '*/.git*'
+          SETTINGS=$(find . -maxdepth 4 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "ERROR: File settings.gradle.kts belum ada di repository GitHub ini!"
+            exit 1
+          fi
+          APP_DIR=$(dirname "$SETTINGS")
+          echo "Project ditemukan di: $APP_DIR"
+          echo "dir=$APP_DIR" >> "$GITHUB_OUTPUT"
+
       - name: Prepare debug keystore
         run: |
-          if [ ! -f debug.keystore ]; then
+          APP_DIR="${{ steps.find.outputs.dir }}"
+          if [ ! -f "$APP_DIR/debug.keystore" ]; then
             keytool -genkeypair -v \
-              -keystore debug.keystore \
+              -keystore "$APP_DIR/debug.keystore" \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
@@ -36,15 +51,16 @@ jobs:
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
-          keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:" || true
+          keytool -list -v -keystore "$APP_DIR/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:" || true
 
       - name: Build Debug APK
         run: |
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          cd "${{ steps.find.outputs.dir }}"
           gradle :app:assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: UcuyNotes-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
