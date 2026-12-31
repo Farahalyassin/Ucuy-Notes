@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "NoteItem": {
+      "title": "NoteItem",
+      "description": "Personal note saved by an authenticated user in Ucuy Notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title (0-200 characters)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Note body text (0-20000 characters)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PENTING", "PRIBADI", "KERJA", "IDE", "LAINNYA"],
+          "description": "Category tag for organizing notes."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note is pinned to the top."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "content", "category", "pinned", "createdAt", "updatedAt"]
+    },
+    "TodoItem": {
+      "title": "TodoItem",
+      "description": "Personal to-do checklist item owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task title (1-240 characters)."
+        },
+        "details": {
+          "type": "string",
+          "description": "Optional task details (0-1000 characters)."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["TINGGI", "SEDANG", "RENDAH"],
+          "description": "Priority level of the task."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed."
+        },
+        "dueDateMillis": {
+          "type": "integer",
+          "description": "Optional due date timestamp in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "details", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "FinanceEntry": {
+      "title": "FinanceEntry",
+      "description": "Personal income or expense record in Indonesian Rupiah.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short description of the transaction (1-160 characters)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional extra notes (0-500 characters)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["MASUK", "KELUAR"],
+          "description": "Transaction direction: income (MASUK) or expense (KELUAR)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Finance category label (1-60 characters)."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive Rupiah amount (1 to 999999999999)."
+        },
+        "occurredAtMillis": {
+          "type": "integer",
+          "description": "Transaction date in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "note", "type", "category", "amount", "occurredAtMillis", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteItem" },
+      "description": "User-isolated notes collection."
+    },
+    "/users/{userId}/todos/{todoId}": {
+      "schema": { "$ref": "#/entities/TodoItem" },
+      "description": "User-isolated to-do tasks collection."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/FinanceEntry" },
+      "description": "User-isolated personal finance entries collection."
+    }
+  }
+}

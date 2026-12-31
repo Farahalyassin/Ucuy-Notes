@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidNote(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() <= 200 &&
+             data.content is string &&
+             data.content.size() <= 20000 &&
+             (data.title.size() > 0 || data.content.size() > 0) &&
+             data.category is string &&
+             data.category in ['PENTING', 'PRIBADI', 'KERJA', 'IDE', 'LAINNYA'] &&
+             data.pinned is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTodo(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 240 &&
+             data.details is string &&
+             data.details.size() <= 1000 &&
+             data.priority is string &&
+             data.priority in ['TINGGI', 'SEDANG', 'RENDAH'] &&
+             data.completed is bool &&
+             (!('dueDateMillis' in data) || (data.dueDateMillis is int && data.dueDateMillis >= 0)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFinanceEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 160 &&
+             data.note is string &&
+             data.note.size() <= 500 &&
+             data.type is string &&
+             data.type in ['MASUK', 'KELUAR'] &&
+             data.category is string &&
+             data.category.size() >= 1 &&
+             data.category.size() <= 60 &&
+             data.amount is int &&
+             data.amount > 0 &&
+             data.amount <= 999999999999 &&
+             data.occurredAtMillis is int &&
+             data.occurredAtMillis > 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      // Notes subcollection
+      match /notes/{noteId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(noteId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'content', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'content', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+                         isValidNote(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'pinned', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      // To-Do subcollection
+      match /todos/{todoId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(todoId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(todoId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'details', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'details', 'priority', 'completed', 'dueDateMillis', 'createdAt', 'updatedAt']) &&
+                         isValidTodo(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(todoId) &&
+                         isValidTodo(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'details', 'priority', 'completed', 'dueDateMillis', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(todoId);
+      }
+
+      // Finance transactions subcollection
+      match /transactions/{transactionId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(transactionId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'note', 'type', 'category', 'amount', 'occurredAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'note', 'type', 'category', 'amount', 'occurredAtMillis', 'createdAt', 'updatedAt']) &&
+                         isValidFinanceEntry(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         isValidFinanceEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'note', 'type', 'category', 'amount', 'occurredAtMillis', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+    }
+  }
+}

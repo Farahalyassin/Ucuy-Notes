@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">Ucuy Notes</string>
+    <string name="nav_notes">Catatan</string>
+    <string name="nav_todos">To-Do</string>
+    <string name="nav_finance">Keuangan</string>
+    <string name="nav_account">Cadangan</string>
+    <string name="auth_tagline">Catat hal penting, daftar tugas, dan arus keuangan harian dalam satu ruang minimalis.</string>
+    <string name="auth_button_google">Masuk dengan Google</string>
+    <string name="auth_security_note">Data otomatis tersinkronisasi aman ke akun Google Anda dan dapat dicadangkan langsung ke Google Drive.</string>
+    <string name="error_no_activity">Tidak dapat membuka login Google tanpa konteks layar aktif.</string>
+    <string name="error_missing_client_id">Konfigurasi login Google belum ditemukan.</string>
+    <string name="error_unexpected_credential">Kredensial login tidak dikenali.</string>
+    <string name="error_sign_in_failed">Gagal masuk dengan Google. Silakan coba lagi.</string>
+    <string name="search_notes_hint">Cari catatan…</string>
+    <string name="empty_notes_title">Belum ada catatan</string>
+    <string name="empty_notes_subtitle">Ketuk tombol + untuk mencatat hal penting, ide, atau pengingat harian.</string>
+    <string name="empty_todos_title">Semua tugas beres</string>
+    <string name="empty_todos_subtitle">Tambahkan tugas baru agar prioritas harianmu tetap terarah.</string>
+    <string name="empty_finance_title">Belum ada catatan keuangan</string>
+    <string name="empty_finance_subtitle">Mulai catat pemasukan dan pengeluaran harian untuk memantau saldo.</string>
+    <string name="action_add_note">Catatan Baru</string>
+    <string name="action_add_todo">Tugas Baru</string>
+    <string name="action_add_transaction">Catat Uang</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_sign_out">Keluar Akun</string>
+    <string name="backup_export_title">Simpan ke Google Drive</string>
+    <string name="backup_export_desc">Buat file cadangan JSON lalu pilih Google Drive di pemilih file Android.</string>
+    <string name="backup_import_title">Pulihkan dari Google Drive</string>
+    <string name="backup_import_desc">Pilih file cadangan Ucuy Notes dari Google Drive atau penyimpanan HP.</string>
+    <string name="backup_share_title">Bagikan Ringkasan</string>
+    <string name="backup_share_desc">Kirim ringkasan catatan, tugas aktif, dan saldo keuangan sebagai teks.</string>
+</resources>

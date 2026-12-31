@@ -1,0 +1,6 @@
+{
+  "name": "Ucuy Notes",
+  "description": "Aplikasi catatan minimalis untuk mencatat hal penting, to-do list, dan keuangan dengan sinkronisasi cloud Google serta cadangan file ke Google Drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
